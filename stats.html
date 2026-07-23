@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Summary Stats — Anchorage Auto Referral Map</title>
+<style>
+  :root{
+    --bg:#12181b;
+    --panel:#1b2328;
+    --panel-border:#2e3a40;
+    --text:#f4f1ea;
+    --text-muted:#8fa3ac;
+    --gold:#f4b942;
+    --c-dealer:#4f9d6c;
+    --c-body:#e0703a;
+    --c-glass:#4fa8d8;
+    --c-general:#a878d8;
+    --status-inhouse:#39d98a;
+    --status-sublet:#f2a93b;
+    --status-unconfirmed:#8fa3ac;
+    --track:rgba(255,255,255,.07);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+  .mono{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  .wrap{ max-width:920px; margin:0 auto; padding:28px 20px 48px; }
+
+  /* ---- header ---- */
+  .back-link{
+    display:inline-block; margin-bottom:18px; font-size:11px; font-weight:700;
+    color:var(--gold); text-decoration:none; letter-spacing:.03em;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  .back-link:hover{ text-decoration:underline; }
+  .vz-eyebrow{
+    font-size:10.5px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--gold); font-weight:700; margin:0 0 10px;
+  }
+  .vz-hero-row{ display:flex; align-items:flex-end; gap:18px; flex-wrap:wrap; }
+  .vz-hero{ font-size:56px; font-weight:800; line-height:1; letter-spacing:-.02em; }
+  .vz-hero-label{ font-size:13px; color:var(--text-muted); line-height:1.5; padding-bottom:6px; max-width:360px; }
+
+  /* ---- section ---- */
+  .vz-section{ margin-top:34px; }
+  .vz-section h2{
+    font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--text-muted); font-weight:700; margin:0 0 12px;
+    border-bottom:1px solid var(--panel-border); padding-bottom:8px;
+  }
+
+  /* ---- card ---- */
+  .vz-card{
+    background:var(--panel); border:1px solid var(--panel-border);
+    border-radius:10px; padding:18px 20px; margin-bottom:14px;
+  }
+  .vz-card-head{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+  .vz-card-head h3{ font-size:13.5px; font-weight:700; margin:0; }
+  .vz-card-sub{ font-size:11px; color:var(--text-muted); }
+
+  /* ---- horizontal bars ---- */
+  .hbar-row{ display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .hbar-row:last-child{ margin-bottom:0; }
+  .hbar-label{ width:150px; flex:none; font-size:12px; color:var(--text); }
+  .hbar-track{
+    flex:1; height:16px; background:var(--track); border-radius:4px;
+    position:relative; overflow:hidden;
+  }
+  .hbar-fill{
+    height:100%; border-radius:0 4px 4px 0; min-width:4px;
+    display:flex; align-items:center;
+  }
+  .hbar-value{ width:70px; flex:none; text-align:right; font-size:12.5px; font-weight:700; }
+  .hbar-value .n{ display:block; font-size:10px; font-weight:400; color:var(--text-muted); }
+
+  /* ---- legend ---- */
+  .vz-legend{ display:flex; gap:18px; flex-wrap:wrap; margin-top:14px; }
+  .vz-legend-item{ display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--text-muted); }
+  .vz-swatch{ width:10px; height:10px; border-radius:3px; flex:none; }
+  .vz-legend-item b{ color:var(--text); font-weight:700; }
+
+  /* ---- stacked bar ---- */
+  .stacked-bar{
+    display:flex; height:34px; border-radius:6px; overflow:hidden;
+    background:var(--panel);
+  }
+  .stacked-seg{
+    height:100%; display:flex; align-items:center; justify-content:center;
+    font-size:11.5px; font-weight:700; color:#12181b;
+    border-right:2px solid var(--panel);
+  }
+  .stacked-seg:last-child{ border-right:none; }
+  .stacked-seg .pct{ font-weight:400; opacity:.75; margin-left:4px; }
+
+  /* ---- KPI tiles ---- */
+  .kpi-row{ display:flex; gap:14px; flex-wrap:wrap; }
+  .stat-tile{
+    flex:1; min-width:190px; background:var(--panel); border:1px solid var(--panel-border);
+    border-radius:10px; padding:16px 18px;
+  }
+  .stat-label{ font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-muted); font-weight:700; margin-bottom:8px; }
+  .stat-value{ font-size:30px; font-weight:800; line-height:1; }
+  .stat-sub{ font-size:11.5px; color:var(--text-muted); margin-top:6px; }
+  .meter-track{ height:6px; background:var(--track); border-radius:3px; margin-top:12px; overflow:hidden; }
+  .meter-fill{ height:100%; border-radius:3px; background:var(--gold); }
+
+  /* ---- note ---- */
+  .vz-note{
+    font-size:11px; line-height:1.6; color:var(--text-muted);
+    margin:12px 2px 0; padding-top:10px; border-top:1px solid var(--panel-border);
+  }
+  .vz-note b{ color:var(--text); }
+
+  /* ---- table toggle ---- */
+  .vz-table-toggle{ margin-top:26px; }
+  .vz-table-toggle summary{
+    cursor:pointer; font-size:11.5px; color:var(--gold); font-weight:700;
+    letter-spacing:.04em; text-transform:uppercase; list-style:none;
+  }
+  .vz-table-toggle summary::-webkit-details-marker{ display:none; }
+  .vz-table-toggle summary:before{ content:"▸ "; }
+  .vz-table-toggle[open] summary:before{ content:"▾ "; }
+  .vz-table-scroll{ overflow-x:auto; }
+  table.vz-table{
+    width:100%; border-collapse:collapse; margin-top:14px; font-size:12px;
+  }
+  table.vz-table th, table.vz-table td{
+    text-align:left; padding:7px 10px; border-bottom:1px solid var(--panel-border);
+  }
+  table.vz-table th{ color:var(--text-muted); font-weight:700; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; }
+  table.vz-table td.num{ text-align:right; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-variant-numeric:tabular-nums; }
+
+  @media (max-width:520px){
+    .hbar-label{ width:110px; font-size:11px; }
+    .vz-hero{ font-size:44px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back-link" href="index.html">← Back to map</a>
+
+  <div class="vz-head">
+    <p class="vz-eyebrow">Anchorage Auto Referral Map</p>
+    <div class="vz-hero-row">
+      <div class="vz-hero" id="s-total">–</div>
+      <div class="vz-hero-label">shops currently tracked across Anchorage &amp; Eagle River — auto body, glass, dealerships, and general repair.</div>
+    </div>
+  </div>
+
+  <!-- ================= COVERAGE ================= -->
+  <div class="vz-section">
+    <h2>Coverage</h2>
+
+    <div class="vz-card">
+      <div class="vz-card-head">
+        <h3>Shops by category</h3>
+        <span class="vz-card-sub mono" id="s-cat-total">– total</span>
+      </div>
+      <div class="hbars" id="cat-bars"></div>
+    </div>
+
+    <div class="vz-card">
+      <div class="vz-card-head">
+        <h3>Confirmation coverage</h3>
+        <span class="vz-card-sub mono" id="s-conf-frac">–</span>
+      </div>
+      <div class="kpi-row">
+        <div class="stat-tile">
+          <div class="stat-label">Confirmed</div>
+          <div class="stat-value" id="s-conf-pct">–</div>
+          <div class="stat-sub" id="s-conf-count">–</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">Unconfirmed</div>
+          <div class="stat-value" id="s-unconf-pct">–</div>
+          <div class="stat-sub" id="s-unconf-count">–</div>
+        </div>
+      </div>
+      <div class="meter-track"><div class="meter-fill" id="s-conf-meter" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- ================= ADAS STATUS ================= -->
+  <div class="vz-section">
+    <h2>ADAS calibration status</h2>
+
+    <div class="vz-card">
+      <div class="vz-card-head">
+        <h3>In-house vs. sublet vs. unconfirmed</h3>
+      </div>
+      <div class="stacked-bar" id="status-stack"></div>
+      <div class="vz-legend" id="status-legend"></div>
+    </div>
+
+    <div class="vz-card">
+      <div class="vz-card-head">
+        <h3>Sublet rate by category</h3>
+        <span class="vz-card-sub">share of <i>confirmed</i> shops that sublet calibration</span>
+      </div>
+      <div class="hbars" id="sublet-bars"></div>
+      <p class="vz-note" id="sublet-note"></p>
+    </div>
+  </div>
+
+  <!-- ================= GEO ================= -->
+  <div class="vz-section">
+    <h2>Anchorage vs. Eagle River</h2>
+    <div class="kpi-row" id="geo-tiles"></div>
+    <p class="vz-note" id="geo-note"></p>
+  </div>
+
+  <details class="vz-table-toggle">
+    <summary>View full data table</summary>
+    <div class="vz-table-scroll">
+      <table class="vz-table" id="data-table">
+        <thead><tr><th>Group</th><th>Total</th><th>In-house</th><th>Sublet</th><th>Unconfirmed</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<script src="data.js"></script>
+<script>
+/* ---------------- derive city from address (same heuristic everywhere on this site) ---------------- */
+function cityOf(p){ return p.addr && p.addr.includes('Eagle River') ? 'Eagle River' : 'Anchorage'; }
+
+/* ---------------- aggregate ---------------- */
+const total = places.length;
+const catOrder = Object.keys(CAT_LABEL).sort((a,b)=> places.filter(p=>p.cat===b).length - places.filter(p=>p.cat===a).length);
+const catCounts = {};
+catOrder.forEach(c=> catCounts[c] = places.filter(p=>p.cat===c).length);
+const maxCatCount = Math.max(...Object.values(catCounts));
+
+const statusCounts = {'in-house':0, 'sublet':0, 'unconfirmed':0};
+places.forEach(p=> statusCounts[p.adas]++);
+const confirmed = statusCounts['in-house'] + statusCounts['sublet'];
+
+const subletByCat = {};
+catOrder.forEach(c=>{
+  const inCat = places.filter(p=>p.cat===c);
+  const inhouse = inCat.filter(p=>p.adas==='in-house').length;
+  const sublet = inCat.filter(p=>p.adas==='sublet').length;
+  const n = inhouse + sublet;
+  subletByCat[c] = { sublet, n, rate: n ? sublet/n : null };
+});
+const subletCatOrder = [...catOrder].sort((a,b)=> subletByCat[b].n - subletByCat[a].n);
+
+const cities = ['Anchorage','Eagle River'];
+const geo = {};
+cities.forEach(city=>{
+  const inCity = places.filter(p=> cityOf(p)===city);
+  const inhouse = inCity.filter(p=>p.adas==='in-house').length;
+  const sublet = inCity.filter(p=>p.adas==='sublet').length;
+  const unconfirmed = inCity.length - inhouse - sublet;
+  geo[city] = { total:inCity.length, inhouse, sublet, unconfirmed, confirmed: inhouse+sublet };
+});
+
+/* ---------------- render: hero + coverage ---------------- */
+document.getElementById('s-total').textContent = total;
+document.getElementById('s-cat-total').textContent = total + ' total';
+
+const catBars = document.getElementById('cat-bars');
+catOrder.forEach(c=>{
+  const count = catCounts[c];
+  const pct = Math.round(100*count/total);
+  const row = document.createElement('div');
+  row.className = 'hbar-row';
+  row.title = `${CAT_LABEL[c]}: ${count} of ${total} shops (${pct}%)`;
+  row.innerHTML = `
+    <span class="hbar-label">${CAT_LABEL[c]}</span>
+    <div class="hbar-track"><div class="hbar-fill" style="width:${(100*count/maxCatCount).toFixed(1)}%;background:${CAT_COLOR[c]}"></div></div>
+    <span class="hbar-value">${count}</span>`;
+  catBars.appendChild(row);
+});
+
+const confPct = 100*confirmed/total;
+const unconfPct = 100 - confPct;
+document.getElementById('s-conf-frac').textContent = `${confirmed} of ${total} confirmed`;
+document.getElementById('s-conf-pct').textContent = Math.round(confPct)+'%';
+document.getElementById('s-conf-count').textContent = `${confirmed} shops — in-house or sublet`;
+document.getElementById('s-unconf-pct').textContent = Math.round(unconfPct)+'%';
+document.getElementById('s-unconf-count').textContent = `${statusCounts.unconfirmed} shops — still need a call`;
+document.getElementById('s-conf-meter').style.width = confPct.toFixed(1)+'%';
+
+/* ---------------- render: ADAS status ---------------- */
+const stack = document.getElementById('status-stack');
+const legend = document.getElementById('status-legend');
+const statusOrder = [
+  {key:'in-house', label:'In-house', color:'var(--status-inhouse)'},
+  {key:'sublet', label:'Sublet', color:'var(--status-sublet)'},
+  {key:'unconfirmed', label:'Unconfirmed', color:'var(--status-unconfirmed)'},
+];
+statusOrder.forEach(s=>{
+  const count = statusCounts[s.key];
+  const pct = 100*count/total;
+  const seg = document.createElement('div');
+  seg.className = 'stacked-seg';
+  seg.style.width = pct.toFixed(1)+'%';
+  seg.style.background = s.color;
+  seg.title = `${s.label}: ${count} shops (${Math.round(pct)}%)`;
+  if(pct >= 8){
+    seg.innerHTML = pct >= 20
+      ? `${count}<span class="pct">${Math.round(pct)}%</span>`
+      : `${count}`;
+  }
+  stack.appendChild(seg);
+
+  const item = document.createElement('div');
+  item.className = 'vz-legend-item';
+  item.innerHTML = `<span class="vz-swatch" style="background:${s.color}"></span>${s.label} — <b>${count}</b> (${Math.round(pct)}%)`;
+  legend.appendChild(item);
+});
+
+/* ---------------- render: sublet rate by category ---------------- */
+const subletBars = document.getElementById('sublet-bars');
+let hasLowN = false;
+subletCatOrder.forEach(c=>{
+  const { sublet, n, rate } = subletByCat[c];
+  const pct = rate === null ? 0 : Math.round(100*rate);
+  if(n > 0 && n < 5) hasLowN = true;
+  const row = document.createElement('div');
+  row.className = 'hbar-row';
+  row.title = n ? `${CAT_LABEL[c]}: ${sublet} of ${n} confirmed shops sublet` : `${CAT_LABEL[c]}: no confirmed shops yet`;
+  row.innerHTML = `
+    <span class="hbar-label">${CAT_LABEL[c]}</span>
+    <div class="hbar-track"><div class="hbar-fill" style="width:${pct}%;background:var(--status-sublet)"></div></div>
+    <span class="hbar-value">${n ? pct+'%' : '—'}<span class="n">n=${n}</span></span>`;
+  subletBars.appendChild(row);
+});
+document.getElementById('sublet-note').innerHTML = hasLowN
+  ? `<b>Small samples.</b> These rates are of confirmed shops only, and most categories have very few confirmed so far. Read as directional, not definitive, until more calls land.`
+  : `Rates are of confirmed shops only (in-house + sublet).`;
+
+/* ---------------- render: Anchorage vs Eagle River ---------------- */
+const geoTiles = document.getElementById('geo-tiles');
+cities.forEach(city=>{
+  const g = geo[city];
+  const pct = g.total ? 100*g.confirmed/g.total : 0;
+  const tile = document.createElement('div');
+  tile.className = 'stat-tile';
+  tile.innerHTML = `
+    <div class="stat-label">${city}</div>
+    <div class="stat-value">${g.total}</div>
+    <div class="stat-sub">shops tracked — ${g.confirmed} confirmed (${pct.toFixed(1).replace(/\.0$/,'')}%)</div>
+    <div class="meter-track"><div class="meter-fill" style="width:${pct.toFixed(1)}%"></div></div>`;
+  geoTiles.appendChild(tile);
+});
+const [ak, er] = cities.map(c=>geo[c]);
+document.getElementById('geo-note').innerHTML =
+  `Eagle River's confirmation rate can look strong on a small base — it's currently <b>${er.confirmed} confirmed out of ${er.total} shops</b>. ` +
+  `Anchorage carries the bulk of the remaining outreach: <b>${ak.unconfirmed} unconfirmed shops</b> vs. Eagle River's ${er.unconfirmed}.`;
+
+/* ---------------- render: full data table ---------------- */
+const tbody = document.querySelector('#data-table tbody');
+function tableRow(label, c){
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${label}</td><td class="num">${c.total}</td><td class="num">${c.inhouse ?? c['in-house']}</td><td class="num">${c.sublet}</td><td class="num">${c.unconfirmed}</td>`;
+  tbody.appendChild(tr);
+}
+catOrder.forEach(c=>{
+  const inCat = places.filter(p=>p.cat===c);
+  tableRow(CAT_LABEL[c], {
+    total: inCat.length,
+    inhouse: inCat.filter(p=>p.adas==='in-house').length,
+    sublet: inCat.filter(p=>p.adas==='sublet').length,
+    unconfirmed: inCat.filter(p=>p.adas==='unconfirmed').length,
+  });
+});
+cities.forEach(city=> tableRow(city, geo[city]));
+const totalRow = document.createElement('tr');
+totalRow.innerHTML = `<td><b>All shops</b></td><td class="num"><b>${total}</b></td><td class="num"><b>${statusCounts['in-house']}</b></td><td class="num"><b>${statusCounts.sublet}</b></td><td class="num"><b>${statusCounts.unconfirmed}</b></td>`;
+tbody.appendChild(totalRow);
+</script>
+</body>
+</html>
