@@ -15,6 +15,7 @@
     --body-c:#e0703a;
     --glass-c:#4fa8d8;
     --dealer-c:#4f9d6c;
+    --general-c:#a878d8;
     --gold:#f4b942;
   }
   *{box-sizing:border-box;}
@@ -125,6 +126,7 @@
   .pin-body{ background:var(--body-c); }
   .pin-glass{ background:var(--glass-c); }
   .pin-dealer{ background:var(--dealer-c); }
+  .pin-general{ background:var(--general-c); }
   .pin-glyph{ width:11px; height:11px; background:#fff; display:block; }
   .glyph-classic{ clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); }
   .glyph-chaz{ clip-path: polygon(50% 0%,100% 50%,50% 100%,0% 50%); }
@@ -202,7 +204,7 @@
 <div id="panel">
   <div id="panel-head">
     <h1>Anchorage Auto Referral Map</h1>
-    <p>Auto body · windshield/glass · dealerships — built for ADAS Prime Calibration outreach.</p>
+    <p>Auto body · windshield/glass · dealerships · general repair — built for ADAS Prime Calibration outreach.</p>
   </div>
   <div id="panel-body">
     <div class="section-label">Categories (click to filter)</div>
@@ -223,6 +225,12 @@
       <span class="swatch" style="background:var(--dealer-c)"></span>
       <span class="cat-name">Dealerships</span>
       <span class="cat-count" id="count-dealer"></span>
+    </label>
+    <label class="cat-row">
+      <input type="checkbox" data-cat="general" checked>
+      <span class="swatch" style="background:var(--general-c)"></span>
+      <span class="cat-name">General Auto Repair</span>
+      <span class="cat-count" id="count-general"></span>
     </label>
 
     <div class="section-label">ADAS calibration status</div>
@@ -347,7 +355,23 @@ const places = [
 {id:"lybergers", name:"Lyberger's Car & Truck Sales", cat:"dealer", chain:null, phone:"907-349-3343", addr:"9530 Old Seward Hwy, Anchorage, AK 99515", site:"https://www.lybergersak.com/", lat:61.1341406, lng:-149.8654472},
 {id:"downtown-autosales", name:"Downtown Auto Sales", cat:"dealer", chain:null, phone:"907-280-8181", addr:"636 Ingra St, Anchorage, AK 99501", site:null, lat:61.215862, lng:-149.867263},
 {id:"national-autosales", name:"National Auto Sales", cat:"dealer", chain:null, phone:"907-231-7971", addr:"719 E 11th Ave, Anchorage, AK 99501", site:"https://alaskanationalauto.com/", lat:61.2119184, lng:-149.8700113},
-{id:"delta-carconnection", name:"Delta Car Connection", cat:"dealer", chain:null, phone:"907-563-3353", addr:"1941 E Dowling Rd, Anchorage, AK 99507", site:"https://www.deltacarconnection.com/", lat:61.166676, lng:-149.8474962}
+{id:"delta-carconnection", name:"Delta Car Connection", cat:"dealer", chain:null, phone:"907-563-3353", addr:"1941 E Dowling Rd, Anchorage, AK 99507", site:"https://www.deltacarconnection.com/", lat:61.166676, lng:-149.8474962},
+
+// ---- GENERAL AUTO REPAIR ----
+{id:"eagle-river-automotive", name:"Eagle River Automotive", cat:"general", chain:null, phone:"907-694-4999", addr:"16907 Hanson Dr, Eagle River, AK 99577", site:"https://eagleriverautomotive.com/", lat:61.3279215, lng:-149.5672966},
+{id:"frontier-service-automotive", name:"Frontier Service Automotive", cat:"general", chain:null, phone:"907-696-7827", addr:"12007 Spring Brook Dr, Eagle River, AK 99577", site:null, lat:61.3315014, lng:-149.5540525},
+{id:"sp-certified-carcare", name:"S&P Certified Car Care", cat:"general", chain:null, phone:"907-696-6951", addr:"12711 Old Glenn Hwy, Eagle River, AK 99577", site:"https://spcertifiedcarcare.com/", lat:61.3352338, lng:-149.5635541},
+{id:"general-parts-service", name:"General Parts & Service", cat:"general", chain:null, phone:"907-278-1914", addr:"2200 Spar Ave, Anchorage, AK 99501", site:null, lat:61.222386, lng:-149.841303},
+{id:"deans-automotive", name:"Dean's Automotive Service Center", cat:"general", chain:null, phone:"907-276-5731", addr:"1131 E 7th Ave, Anchorage, AK 99501", site:null, lat:61.215671, lng:-149.8621142},
+{id:"specialty-truck-auto", name:"Specialty Truck & Auto", cat:"general", chain:null, phone:"907-349-1637", addr:"8225 Hartzell Rd, Anchorage, AK 99507", site:"http://www.specialtytruckandauto.com/", lat:61.1462857, lng:-149.848922},
+{id:"bigos-automotive", name:"Big O's Automotive", cat:"general", chain:null, phone:"907-272-5461", addr:"2401 E 4th Ave, Anchorage, AK 99501", site:"https://www.bigoauto.com/", lat:61.218607, lng:-149.836426},
+{id:"apex-auto-service", name:"Apex Auto Service", cat:"general", chain:null, phone:"907-332-2739", addr:"8050 King St, Anchorage, AK 99518", site:"https://apexautoak.com/", lat:61.1476663, lng:-149.878104},
+{id:"arctic-import-repair", name:"Arctic Import Repair", cat:"general", chain:null, phone:"907-277-3399", addr:"512 W International Airport Rd, Anchorage, AK 99518", site:"https://www.arcticimport.com/", lat:61.17355, lng:-149.8908838},
+{id:"jsun-auto-repair", name:"J-Sun Auto Repair", cat:"general", chain:null, phone:"907-727-1209", addr:"701 W Potter Dr, Anchorage, AK 99518", site:null, lat:61.170981, lng:-149.895855},
+{id:"aa-theshop-anchorage", name:"A&A The Shop – Anchorage", cat:"general", chain:null, phone:"907-562-3919", addr:"4617 Old Seward Hwy, Anchorage, AK 99503", site:"https://aatheshop.com/", lat:61.1789927, lng:-149.8682933},
+{id:"pioneer-automotive", name:"Pioneer Automotive", cat:"general", chain:null, phone:"907-277-0723", addr:"1304 Airport Heights Dr, Anchorage, AK 99508", site:"https://www.pioneerautomotive-ak.com/", lat:61.2095575, lng:-149.8234869},
+{id:"aa-theshop-eagleriver", name:"A&A The Shop – Eagle River", cat:"general", chain:null, phone:"907-696-2096", addr:"11135 Ashley Park Ln, Eagle River, AK 99577", site:"https://aatheshop.com/locations/eagle-river/", lat:61.3211127, lng:-149.5680246},
+{id:"midas-eagleriver", name:"Midas – Eagle River", cat:"general", chain:null, phone:"907-290-5511", addr:"12450 Old Glenn Hwy, Eagle River, AK 99577", site:"https://www.midas.com/store/ak/eagle-river/12450-old-glenn-highway-99577?shopnum=6997", lat:61.3328326, lng:-149.5651851}
 ];
 
 /* ---------------- ADAS CALIBRATION STATUS ----------------
@@ -374,9 +398,14 @@ const ADAS_STATUS = {
   "anchorage-autoglass": "in-house",
   "speedy-huffman": "in-house",
   "dent-dude": "sublet",
+  "glacier-autoworks": "sublet",
+  "chaz-eagleriver": "sublet",
+  "eagle-river-automotive": "sublet",
+  "frontier-service-automotive": "sublet",
+  "sp-certified-carcare": "sublet",
 };
 
-const CAT_LABEL = {body:"Auto Body / Collision", glass:"Windshield / Glass", dealer:"Dealership"};
+const CAT_LABEL = {body:"Auto Body / Collision", glass:"Windshield / Glass", dealer:"Dealership", general:"General Auto Repair"};
 const CHAIN_LABEL = {
   classic:"Classic Collision", chaz:"Chaz Limited Collision Express",
   speedy:"Speedy Glass", safelite:"Safelite AutoGlass",
@@ -457,7 +486,7 @@ function getIcon(cat, chain, adas){
   return icon;
 }
 
-const CAT_COLOR = {body:'#e0703a', glass:'#4fa8d8', dealer:'#4f9d6c'};
+const CAT_COLOR = {body:'#e0703a', glass:'#4fa8d8', dealer:'#4f9d6c', general:'#a878d8'};
 const ADAS_LABEL = {'in-house':'ADAS: In-house', 'sublet':'ADAS: Sublets', 'unconfirmed':'ADAS: Unconfirmed'};
 const ADAS_COLOR = {'in-house':'#39d98a', 'sublet':'#f2a93b', 'unconfirmed':'#8fa3ac'};
 
@@ -560,11 +589,12 @@ document.getElementById('session-copy').addEventListener('click', async ()=>{
 });
 
 /* ---------------- counts ---------------- */
-const counts = {body:0, glass:0, dealer:0};
+const counts = {body:0, glass:0, dealer:0, general:0};
 places.forEach(p=>counts[p.cat]++);
 document.getElementById('count-body').textContent = '('+counts.body+')';
 document.getElementById('count-glass').textContent = '('+counts.glass+')';
 document.getElementById('count-dealer').textContent = '('+counts.dealer+')';
+document.getElementById('count-general').textContent = '('+counts.general+')';
 
 function updateAdasCounts(){
   const c = {'in-house':0, 'sublet':0, 'unconfirmed':0};
